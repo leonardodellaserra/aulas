@@ -1,5 +1,5 @@
 /* deixa o app abrir sem internet */
-const C='aulas-91955644',F=['./','firebase.js','firebase-config.txt','manifest.webmanifest','icone-192.png','icone-512.png'];
+const C='aulas-91966003',F=['./','firebase.js','firebase-config.txt','manifest.webmanifest','icone-192.png','icone-512.png'];
 addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting()))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('aulas-')).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 const guarda=(k,r)=>{if(r.ok){const c=r.clone();return caches.open(C).then(x=>x.put(k,c)).then(()=>r)}return r};

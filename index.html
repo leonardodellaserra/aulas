@@ -101,6 +101,9 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px 0;border-top:1px so
 
 /* entrar */
 #entrar{position:fixed;inset:0;z-index:15;background:var(--v);color:#fff;overflow:auto;display:flex}#entrar>div{margin:auto;width:100%;max-width:440px;padding:calc(28px + var(--sat)) 28px calc(28px + var(--sab))}#entrar h1{font:600 38px/1.15 "Playfair Display",serif;margin-bottom:14px}#entrar p{font-size:18px;line-height:1.5;margin-bottom:26px;color:#EDF0E4}#entrar .go{background:#fff;color:#1f1f1f;gap:12px;min-height:56px}#entrar .pu{display:block;width:100%;min-height:48px;margin-top:10px;text-align:center;color:#EDF0E4;font-weight:600}#entrar .av{background:#fff;color:#8A2A18;border-radius:11px;padding:12px 14px;margin:0 0 16px;font-size:16px;font-weight:600}.go svg{width:22px;height:22px;flex:none}
+/* preparo */
+#prep{position:fixed;inset:0;z-index:14;background:var(--f);overflow:auto;overscroll-behavior:contain}#prep>div{max-width:520px;margin:0 auto;padding:calc(28px + var(--sat)) 16px calc(28px + var(--sab));display:grid;gap:14px}#prep h1{font:600 32px/1.15 "Playfair Display",serif}#prep h2{margin-bottom:8px}#prep section .obs+.bt{margin-top:14px}#prep .bt:disabled{opacity:.45}
+#prep .ok{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--v2);overflow-wrap:anywhere}#prep .ok+.obs,#prep .ok+.nt{margin-top:8px}#prep .nt+.bt{margin-top:12px}#prep .fimp{min-height:100%;align-content:center;padding-left:28px;padding-right:28px}#prep .fimp .obs{font-size:18px;line-height:1.5}
 /* presente */
 #pres{position:fixed;inset:0;z-index:40;background:var(--f);overflow:hidden}
 .carta{position:absolute;inset:0;overflow:auto;padding:calc(max(36px,8vh) + var(--sat)) 28px calc(28px + var(--sab));display:flex;flex-direction:column;max-width:560px;margin:0 auto}
@@ -140,7 +143,7 @@ const limpa=r=>{if(!r||typeof r!=='object'||typeof r.id!=='string'||!/^[\w-]{1,4
  if(r.t==='p'&&typeof r.a==='string')return{id:r.id,t:'p',a:r.a,q:Math.min(60,Math.max(1,Math.round(+r.q)||1)),v:Math.max(0,Math.round((+r.v||0)*100)/100),pg:ehData(r.pg)?r.pg:null,o:txt(r.o,200),u};
  if(r.t==='g'&&typeof r.p==='string')return{id:r.id,t:'g',p:r.p,v:Math.max(0,Math.round((+r.v||0)*100)/100),d:ehData(r.d)?r.d:null,pg:ehData(r.pg)?r.pg:null,e:r.e?1:0,n:Number.isFinite(+r.n)?+r.n:1,u};
  if(r.t==='l'&&typeof r.p==='string'&&ehData(r.d))return{id:r.id,t:'l',p:r.p,d:r.d,u};
- if(r.t==='c')return{id:'cfg',t:'c',nome:txt(r.nome,30)||'Júlia',para:txt(r.para,30),msg:txt(r.msg,1500),ass:txt(r.ass,40),visto:r.visto?1:0,u};
+ if(r.t==='c')return{id:'cfg',t:'c',nome:txt(r.nome,30)||'Júlia',para:txt(r.para,30),msg:txt(r.msg,4000),ass:txt(r.ass,40),visto:r.visto?1:0,emb:r.emb?1:0,u};
  return null};
 let R=new Map(),pend=new Set(),rel=0,ix=null,ixDia='';
 let estragado=false;const carrega=()=>{const d=lsLe(CH);R=new Map();estragado=false;if(d&&Array.isArray(d.r))for(const x of d.r){const r=limpa(x);if(r){R.set(r.id,r);rel=Math.max(rel,r.u)}else estragado=true}const p=lsLe(CP);pend=new Set(Array.isArray(p)?p.filter(i=>R.has(i)):[]);ix=null};
@@ -241,9 +244,9 @@ const volta1=()=>{if(pilha.length>1){pilha.pop();mostra();scrollTo(0,V().y||0)}}
 const aba=v=>{if(v!=='alunos')busca=null;if(V().v===v&&pilha.length<3){scrollTo({top:0,behavior:'smooth'});return}V().y=scrollY;pilha=v==='painel'?[{v}]:[{v:'painel'},{v}];marca();mostra();scrollTo(0,0)};
 const mostra=()=>{const v=V(),f=T[v.v]||T.painel;$('#app').innerHTML=f(v);const at=v.v==='aluno'?'alunos':v.v==='preparar'||v.v==='versoes'?'ajustes':v.v;for(const b of document.querySelectorAll('nav [data-v]'))b.dataset.v===at?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');selo=null;pintaSinc()};
 /* nao mexe na tela enquanto a pessoa digita */
-let adiado=false;const redesenha=()=>{carregando=false;const a=document.activeElement;if(a&&a.id==='busca'){const l=$('#lst');if(l)l.innerHTML=listaAl();return}if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&$('#app').contains(a)){adiado=true;return}const y=scrollY;mostra();scrollTo(0,y)};
+let adiado=false;const redesenha=()=>{carregando=false;if(NOAR){Prep.pinta();surpresa()}const a=document.activeElement;if(a&&a.id==='busca'){const l=$('#lst');if(l)l.innerHTML=listaAl();return}if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&$('#app').contains(a)){adiado=true;return}const y=scrollY;mostra();scrollTo(0,y)};
 addEventListener('focusout',()=>{if(adiado){adiado=false;setTimeout(redesenha,50)}});
-const pintaSinc=()=>{const e=$('#sinc');if(e){const t={local:['',''],ligando:['nuvem','Conectando'],enviando:['nuvem','Salvando'],ok:['nuvok','Sincronizado'],espera:['nuvx','Sem conexão'],erro:['nuvx','Só neste aparelho'],fora:['nuvx','Entrar na conta'],negado:['nuvx','Conta sem acesso']}[Sinc.estado];e.hidden=!t[0];e.innerHTML=t[0]?ic[t[0]]+`<span class="sr">${t[1]}</span>`:'';e.title=t[1]}const s=$('#estado');if(s)s.textContent=frase()};
+const pintaSinc=()=>{const e=$('#sinc');if(e){const t={local:['',''],ligando:['nuvem','Conectando'],enviando:['nuvem','Salvando'],ok:['nuvok','Sincronizado'],espera:['nuvx','Sem conexão'],erro:['nuvx','Só neste aparelho'],fora:['nuvx','Entrar na conta'],negado:['nuvx','Conta sem acesso']}[Sinc.estado];e.hidden=!t[0];e.innerHTML=t[0]?ic[t[0]]+`<span class="sr">${t[1]}</span>`:'';e.title=t[1]}const s=$('#estado');if(s)s.textContent=frase();if(NOAR)Prep.pinta()};
 const frase=()=>{const n=pend.size,f=n===1?'1 alteração':n+' alterações';return{local:NOAR?'Os dados estão só neste aparelho.':'Os dados estão só neste aparelho.',ligando:'Conectando à conta.',enviando:'Salvando na conta.',ok:'Tudo salvo na conta e neste aparelho.',espera:`Sem conexão. ${n?f+(n===1?' guardada':' guardadas')+' aqui, para enviar quando a internet voltar.':'Tudo guardado aqui.'}`,erro:'Não foi possível conectar à conta. Os dados estão guardados neste aparelho.',fora:'Você saiu da conta. Entre de novo para sincronizar.',negado:'Esta conta não tem acesso. Entre com o Gmail que foi liberado.'}[Sinc.estado]};
 
 /* ===== folhas (janelas de baixo) ===== */
@@ -297,7 +300,7 @@ ajustes(){const c=cfg(),conta=NOAR?Conta.tela():'';
  <section class="cx"><label class="cp"><span>Nome no topo do app</span><input id="nome" value="${esc(c.nome)}" maxlength="30" autocomplete="off" enterkeyhint="done"></label><button class="bt s" style="margin-top:12px" data-a="okNome">Salvar nome</button></section>
  <section class="cx"><h2>Presente</h2>${c.visto?'<button class="bt s" data-a="provar">Reler a mensagem</button>':'<p class="obs" style="margin-bottom:14px">A tela de surpresa que abre na primeira vez.</p><button class="bt s" data-a="vaiPara" data-v="preparar">Preparar a surpresa</button>'}</section>${NOAR&&!instalado()?`<section class="cx"><h2>Na tela do celular</h2><p class="obs" style="margin-bottom:14px">O app abre com um toque, como os outros.</p><button class="bt s" data-a="instalar">Colocar na tela</button></section>`:''}</div></main>`},
 versoes(){const v=lsLe(CV)||{},k=Object.keys(v).sort().reverse();return barra('Dias anteriores',{volta:1})+`<main class="pag"><p class="obs">O app guarda como estava no começo dos últimos 7 dias de uso neste aparelho.</p>${k.length?`<section class="cx">${k.map(d=>{const l=(v[d]||[]).filter(r=>r&&r.t==='l'&&!r.x).length;return `<button class="li" data-a="versao" data-d="${d}"><span class="m"><b>${dma(d)}</b><small>${nA(l)}</small></span>${ic.vai}</button>`}).join('')}</section>`:'<div class="vz"><h2>Nenhum dia guardado ainda</h2><p>A primeira versão é guardada quando você fizer uma alteração.</p></div>'}</main>`},
-preparar(){const c=G||(G={...cfg()});return barra('Surpresa',{volta:1})+`<main class="pag"><section class="cx"><label class="cp"><span>Para</span><input id="gp" maxlength="30" value="${esc(c.para)}" autocomplete="off"></label><label class="cp"><span>Mensagem</span><textarea id="gm" rows="9" maxlength="1500">${esc(c.msg)}</textarea></label><label class="cp"><span>Assinatura</span><input id="ga" maxlength="40" placeholder="Seu nome" value="${esc(c.ass)}" autocomplete="off"></label></section>${NOAR?`<button class="bt" data-a="gerar">Gerar o link do presente</button>`:'<button class="bt" data-a="okMsg">Salvar mensagem</button>'}<button class="bt s" data-a="provar">Ver como fica</button></main>`}
+preparar(){const c=G||(G={...cfg()});return barra('Surpresa',{volta:1})+`<main class="pag"><section class="cx"><label class="cp"><span>Para</span><input id="gp" maxlength="30" value="${esc(c.para)}" autocomplete="off"></label><label class="cp"><span>Mensagem</span><textarea id="gm" rows="9" maxlength="4000">${esc(c.msg)}</textarea></label><label class="cp"><span>Assinatura</span><input id="ga" maxlength="40" placeholder="Seu nome" value="${esc(c.ass)}" autocomplete="off"></label></section>${NOAR?`<button class="bt" data-a="gerar">Gerar o link do presente</button>`:'<button class="bt" data-a="okMsg">Salvar mensagem</button>'}<button class="bt s" data-a="provar">Ver como fica</button></main>`}
 };
 let G=null,F=null;
 const lembra=()=>{if(!I().al.length)return false;let d=lsLe('aulas2-copia');if(!ehData(d)){lsPoe('aulas2-copia',hoje());return false}return(dt(hoje())-dt(d))/864e5>=30};const copiou=t=>{lsPoe('aulas2-copia',hoje());redesenha();toast(t)};
@@ -392,7 +395,7 @@ gerar:async()=>{const g={para:G.para.trim(),msg:G.msg.trim(),ass:G.ass.trim()};i
 enviaLink:()=>F&&navigator.share({text:F.u}).catch(()=>{}),copiaLink:async()=>{try{await navigator.clipboard.writeText(F.u);toast('Link copiado')}catch(e){$('#lk').select();toast('Selecione e copie o link.')}},
 entrar:()=>Conta.entra(),pular:()=>Conta.pula(),abreEntrar:()=>Conta.mostra(),sair:()=>Conta.pedeSair(),okSair:()=>Conta.sai(),
 provar:()=>presente(V().v==='preparar'&&G?G:cfg(),()=>{}),
-instalar:async()=>{if(convite){convite.prompt();return}const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);abre('Colocar na tela',ios?'<p>No Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</p>':'<p>No Chrome, toque nos três pontinhos e depois em <b>Adicionar à tela inicial</b>.</p>')},
+instalar:async()=>{if(convite){const c=convite;convite=null;c.prompt();return}const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);abre('Colocar na tela',ios?'<p>No Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</p>':/SamsungBrowser/.test(navigator.userAgent)?'<p>Toque no menu de três risquinhos, depois em <b>Adicionar página a</b> e em <b>Tela inicial</b>.</p>':'<p>No Chrome, toque nos três pontinhos e depois em <b>Adicionar à tela inicial</b>.</p>')},
 versao:d=>{const v=(lsLe(CV)||{})[d.d];if(!v)return;F={v};abre(`Voltar para ${dma(d.d)}?`,'<p>O que foi alterado depois disso será trocado. Dá para desfazer logo em seguida.</p>','<button class="bt" data-a="okVersao">Voltar para esse dia</button>');F={v}},
 okVersao:()=>{const v=F&&F.v,cc=F&&F.cc;if(!v)return;trocaTudo(v);if(cc)salva([{...cc,visto:0}],false);G=null;fecha();aba('painel');toast('Dados daquele dia de volta',1)},
 copia:async()=>{const n='Aulas '+hoje().split('-').reverse().join('-')+'.xlsx',b=excel();try{if(self.claude&&claude.use){const dl=await claude.use('downloads');if(!dl)return toast('Este visualizador não salva arquivos.');await dl.save({filename:n,data:b});return copiou('Cópia salva')}
@@ -462,18 +465,18 @@ const CONTAS=[CH,CP,CV,'aulas2-cur','aulas2-cheio'];
 const Conta={uid:lsLe('aulas2-uid'),email:lsLe('aulas2-email'),fb:null,cfg:null,pronto:false,aviso:'',
  async ini(){try{const t=await(await fetch('firebase-config.txt',{cache:'no-cache'})).text(),c={};for(const m of t.matchAll(/(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId)["']?\s*:\s*["']([^"'\s]+)["']/g))c[m[1]]=m[2];
    if(!c.apiKey||!c.projectId||/COLE|AQUI/.test(c.apiKey)){Sinc.muda('local');this.semCfg=true;return}
-   c.authDomain=c.authDomain||c.projectId+'.firebaseapp.com';this.cfg=c;if(!this.uid&&!lsLe('aulas2-pulou'))this.mostra();
+   c.authDomain=c.authDomain||c.projectId+'.firebaseapp.com';this.cfg=c;if(!this.uid&&!lsLe('aulas2-pulou')&&!Prep.o)this.mostra();
    this.fb=await import('./firebase.js');await this.fb.liga(c,u=>this.usuario(u));this.pronto=true;this.pinta()
   }catch(e){if(this.uid)Sinc.muda('espera');this.tr=setTimeout(()=>{if(!this.fb)this.ini()},20000)}},
  usuario(u){this.pronto=true;if(!u){Sinc.desliga();if(this.uid)Sinc.muda('fora');this.pinta();redesenha();return}
   /* outra conta neste aparelho: guarda separado, nunca mistura nem apaga */
   if(this.uid&&this.uid!==u.uid){for(const k of CONTAS){lsPoe('outra:'+this.uid+':'+k,lsLe(k));const v=lsLe('outra:'+u.uid+':'+k);v==null?localStorage.removeItem(k):lsPoe(k,v)}carrega()}
-  this.uid=u.uid;this.email=u.email||'';lsPoe('aulas2-uid',this.uid);lsPoe('aulas2-email',this.email);this.fecha();this.liga();redesenha()},
+  this.uid=u.uid;this.email=u.email||'';lsPoe('aulas2-uid',this.uid);lsPoe('aulas2-email',this.email);this.fecha();if(Prep.o)Prep.dados();this.liga();redesenha()},
  liga(){const uid=this.uid,cheio=!R.size||estragado||lsLe('aulas2-cheio')!==hoje(),desde=cheio?0:(+lsLe('aulas2-cur')||0);carregando=!R.size;
   Sinc.liga({denovo:()=>this.liga(),envia:r=>this.fb.envia(uid,r,l=>recebe(l)),escuta:(ok,ruim)=>this.fb.escuta(uid,desde,(l,certo,cur,ids)=>{if(cheio&&certo&&ids)for(const r of R.values())if(!ids.has(r.id))pend.add(r.id);ok(l,certo);if(cur)lsPoe('aulas2-cur',cur);if(cheio&&certo)lsPoe('aulas2-cheio',hoje())},ruim)})},
  tela(){if(this.semCfg)return '<p class="nt" style="margin:0 0 14px">Falta colar a configuração do Firebase no arquivo firebase-config.txt.</p>';const f=!this.uid||Sinc.estado==='fora';return f?'<button class="bt" data-a="abreEntrar" style="margin-bottom:10px">Entrar com o Google</button>':`<div class="li" style="padding-top:0"><span class="m"><b>${esc(this.email)}</b><small>Use esta mesma conta no celular e no tablet</small></span><button class="ed" style="min-height:44px;font-weight:700;color:var(--v2)" data-a="sair">Sair</button></div>`},
  mostra(){let d=$('#entrar');if(!d){d=document.createElement('div');d.id='entrar';document.body.appendChild(d)}this.pinta()},
- pinta(){const d=$('#entrar');if(d)d.innerHTML=`<div><h1>Guarde tudo na sua conta</h1><p>Entre com o Google e suas aulas aparecem iguais no celular e no tablet, mesmo se você trocar de aparelho.</p>${this.aviso?`<p class="av" role="alert">${esc(this.aviso)}</p>`:''}<button class="bt go" data-a="entrar"${this.pronto?'':' disabled style="opacity:.6"'}>${G_}${this.pronto?'Entrar com o Google':'Carregando'}</button><button class="pu" data-a="pular">Continuar sem entrar</button></div>`},
+ pinta(){Prep.pinta();const d=$('#entrar');if(d)d.innerHTML=`<div><h1>Guarde tudo na sua conta</h1><p>Entre com o Google e suas aulas aparecem iguais no celular e no tablet, mesmo se você trocar de aparelho.</p>${this.aviso?`<p class="av" role="alert">${esc(this.aviso)}</p>`:''}<button class="bt go" data-a="entrar"${this.pronto?'':' disabled style="opacity:.6"'}>${G_}${this.pronto?'Entrar com o Google':'Carregando'}</button><button class="pu" data-a="pular">Continuar sem entrar</button></div>`},
  fecha(){const d=$('#entrar');if(d)d.remove();this.aviso=''},pula(){lsPoe('aulas2-pulou',1);this.fecha()},
  async entra(){if(!this.pronto)return;try{this.aviso='';await this.fb.entrar()}catch(e){const c=(e&&e.code)||'';if(/popup-closed|cancelled-popup|user-cancel/.test(c))return;this.aviso=({'auth/popup-blocked':'O navegador bloqueou a janela do Google. Toque em entrar de novo.','auth/unauthorized-domain':'Este endereço ainda não foi autorizado no Firebase (Domínios autorizados).','auth/operation-not-allowed':'O login do Google ainda não foi ativado no Firebase.','auth/configuration-not-found':'O login do Google ainda não foi ativado no Firebase.','auth/network-request-failed':'Sem internet. Conecte e tente de novo.'})[c]||'Não foi possível entrar. Tente de novo. ('+(c||'erro')+')';this.pinta()}},
  pedeSair(){if(pend.size)return abre('Ainda não dá para sair',`<p>${frase()} Conecte à internet e espere aparecer Sincronizado, para nada se perder.</p>`,'<button class="bt" data-a="fecha">Entendi</button>');abre('Sair da conta?','<p>Os dados continuam na sua conta. Para vê-los aqui, é só entrar de novo.</p>','<button class="bt" data-a="okSair">Sair</button>')},
@@ -483,17 +486,51 @@ const Conta={uid:lsLe('aulas2-uid'),email:lsLe('aulas2-email'),fb:null,cfg:null,
 const b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},un64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const empacota=async o=>{const u=new TextEncoder().encode(JSON.stringify(o));return self.CompressionStream?'z'+b64(await passa(u,new CompressionStream('deflate-raw'))):'j'+b64(u)};
 const abrePac=async t=>{let u=un64(t.slice(1));if(t[0]==='z')u=await passa(u,new DecompressionStream('deflate-raw'));return JSON.parse(new TextDecoder().decode(u))};
+/* ===== preparo no celular dela: conta, tela inicial, mensagem e embrulho ===== */
+const KP='aulas2-prep',SEMPRES=location.hash==='#configurar';
+const surpresa=()=>{const c=cfg();if(!c.emb||c.visto||!c.ass||SEMPRES||Prep.o||Prep.fim||$('#pres'))return false;if($('#prep'))$('#prep').remove();if(folha)fecha();
+ presente(c,()=>{salva([{...cfg(),visto:1,emb:0}],false);mostra()});return true};
+const Prep={o:lsLe(KP),inst:!!lsLe('aulas2-inst2'),fim:false,
+ /* o link pode ser aberto de novo: nunca apaga nem troca o que ja esta no aparelho */
+ abre(o){this.o=o;this.fim=false;lsPoe(KP,o);this.dados();this.mostra()},
+ dados(){if(I().al.length||!this.o)return;for(const x of this.o.r||[]){const r=limpa(x);if(r&&!R.has(r.id)&&r.t!=='c'){R.set(r.id,r);pend.add(r.id);rel=Math.max(rel,r.u)}}ix=null;grava()},
+ mostra(){let d=$('#prep');if(!d){d=document.createElement('div');d.id='prep';document.body.appendChild(d)}const g=this.o.g;
+  d.innerHTML=`<div><h1>Preparar o presente</h1><p class="obs">Só você vê esta tela. Faça os três passos no celular dela.</p><section class="cx" id="pc"></section><section class="cx" id="pt"></section>
+  <section class="cx"><h2>3. A mensagem</h2><label class="cp"><span>Para</span><input id="xp" maxlength="30" value="${esc(g[0])}" autocomplete="off"></label><label class="cp"><span>Mensagem</span><textarea id="xm" rows="8" maxlength="4000">${esc(g[1])}</textarea></label><label class="cp"><span>Assinatura</span><input id="xa" maxlength="40" value="${esc(g[2])}" autocomplete="off"></label><button class="bt s" style="margin-top:14px" data-a="prepVer">Ver como fica</button></section><div id="pf"></div></div>`;this.pinta()},
+ passo(id,h){const e=$(id);if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}},
+ pinta(){if(!$('#prep')||this.fim||!this.o)return;const C=Conta,ent=!!C.uid&&Sinc.estado!=='fora',ruim=ent&&this.o.e&&C.email.toLowerCase()!==this.o.e,neg=Sinc.estado==='negado',tudo=ent&&!pend.size&&Sinc.pronto&&!neg,na=I().al.length;
+  this.passo('#pc',`<h2>1. A conta dela</h2>${C.semCfg?'<p class="nt er">Falta a configuração do Firebase.</p>':''}${C.aviso?`<p class="nt er" role="alert">${esc(C.aviso)}</p>`:''}${ent?`<p class="ok">${ic.nuvok}<span>${esc(C.email)}</span></p>${neg?'<p class="nt er">Esta conta não tem acesso. Entre com o Gmail dela.</p>':ruim?`<p class="nt">O Gmail dela é ${esc(this.o.e)}. No celular dela, troque de conta.</p>`:`<p class="obs">${tudo?`${na} ${na===1?'aluno':'alunos'} e ${nA([...R.values()].filter(r=>r.t==='l'&&!r.x).length)} salvos na conta dela.`:navigator.onLine===false?'Sem internet. Conecte para salvar na conta dela.':'Salvando os alunos na conta dela.'}</p>`}${neg||ruim?`<button class="bt${neg?'':' s'}" data-a="prepEntrar">Trocar de conta</button>`:''}`:`<p class="obs">Escolha o Gmail dela${this.o.e?`, <b>${esc(this.o.e)}</b>`:''}.</p><button class="bt go2" data-a="prepEntrar"${C.pronto?'':' disabled'}>${C.pronto?'Entrar com o Google':'Carregando'}</button>`}`);
+  const ja=instalado()||this.inst;this.passo('#pt',`<h2>2. O app na tela do celular</h2>${ja?`<p class="ok">${ic.nuvok}<span>O app está na tela.</span></p>`:'<p class="obs">Cria o ícone Aulas, como o dos outros aplicativos.</p><button class="bt" data-a="prepTela">Colocar na tela</button><button class="bt x" data-a="prepJa">Já coloquei</button>'}`);
+  this.passo('#pf',`<button class="bt" data-a="embrulhar"${tudo?'':' disabled'}>Embrulhar o presente</button>${tudo?'':`<p class="obs" style="text-align:center;margin-top:10px">${ent&&!neg?'Espere os alunos serem salvos.':'Falta entrar com a conta dela.'}</p>`}`)},
+ g(){return{para:$('#xp').value.trim(),msg:$('#xm').value.trim(),ass:$('#xa').value.trim()}},
+ guarda(){const g=this.g();this.o.g=[g.para,g.msg,g.ass];lsPoe(KP,this.o)},
+ async embrulha(){const g=this.g();if(!g.msg){$('#xm').focus();return toast('Falta a mensagem.')}if(!g.ass){$('#xa').focus();return toast('Falta a sua assinatura.')}
+  salva([{...cfg(),...g,nome:cfg().nome||'Júlia',visto:0,emb:1}],false);localStorage.removeItem(KP);this.o=null;this.fim=true;tiraToast();if(this.inst)lsPoe('aulas2-inst',hoje());const d=$('#prep');
+  const tela=()=>{if($('#prep')&&this.fim)$('#prep').innerHTML=`<div class="fimp"><h1>Está embrulhado</h1><p class="obs">${pend.size?'Salvando na conta dela. Espere um instante.':'Feche o app e devolva o celular. Quando ela tocar no ícone Aulas, o presente aparece.'}</p>${pend.size?'':'<button class="bt s" data-a="prepFim">Ver como ela vai ver</button><p class="obs" style="margin-top:14px">Se você abrir para conferir, não toque em “Abrir meu app”. Feche antes, e ele continua embrulhado.</p>'}</div>`};
+  tela();d.scrollTop=0;for(let i=0;i<120&&pend.size&&this.fim;i++)await new Promise(r=>setTimeout(r,250));tela()}
+};
+document.addEventListener('input',e=>{if(Prep.o&&/^x[pma]$/.test(e.target.id))Prep.guarda()});
+addEventListener('appinstalled',()=>{Prep.inst=true;lsPoe('aulas2-inst2',1);Prep.pinta()});
+/* ao sair desta tela, o app ja fica embrulhado para a proxima vez que abrir */
+const espera=()=>{if(document.visibilityState==='hidden'){if(Prep.fim&&!pend.size){Prep.fim=false;surpresa()}return}
+ if(Prep.o&&!lsLe(KP)){Prep.o=null;if($('#prep'))$('#prep').remove();carrega();mostra()}surpresa()};
+document.addEventListener('visibilitychange',espera);addEventListener('pageshow',espera);
+Object.assign(A_,{prepEntrar:()=>Conta.entra(),prepTela:()=>A_.instalar(),prepJa:()=>{Prep.inst=true;lsPoe('aulas2-inst2',1);Prep.pinta()},
+ prepVer:()=>{const g=Prep.g();presente(g,()=>{})},embrulhar:()=>Prep.embrulha(),prepFim:()=>{Prep.fim=false;surpresa()}});
 
 /* ===== comeco ===== */
 $('#abas').innerHTML=['painel','alunos','agenda',...(COMAJ?['ajustes']:[])].map(v=>`<button data-a="aba" data-v="${v}">${ic[v]}${v[0].toUpperCase()+v.slice(1)}</button>`).join('')+`<button class="mais" data-a="registrar" aria-label="Registrar aula"><i>${ic.mais}Aula</i></button>`;$('#abas').style.gridTemplateColumns=COMAJ?'repeat(4,1fr) 1.35fr':'repeat(3,1fr) 1.35fr';
 carrega();
-const pr=location.hash.match(/^#p=([zj][\w-]+)/);
+const pr=location.hash.match(/^#([pi])=([zj][\w-]+)/);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 mostra();
-(async()=>{if(pr){try{history.replaceState({h:0},'',location.pathname)}catch(e){}try{const o=await abrePac(pr[1]),g={para:txt(o.g[0],30),msg:txt(o.g[1],1500),ass:txt(o.g[2],40)};
+(async()=>{if(pr){try{history.replaceState({h:0},'',location.pathname)}catch(e){}try{const o=await abrePac(pr[2]),g={para:txt(o.g[0],30),msg:txt(o.g[1],4000),ass:txt(o.g[2],40)};
+  if(pr[1]==='i')Prep.abre({g:[g.para,g.msg,g.ass],r:o.r,e:txt(o.e,80).toLowerCase()});else{
   if(!I().al.length&&!Conta.uid){for(const x of o.r){const r=limpa(x);if(r){R.set(r.id,r);pend.add(r.id)}}ix=null;salva([{...cfg(),...g,nome:txt(o.n,30)||'Júlia',visto:1}],false);mostra()}
-  presente(g,()=>{mostra()})}catch(e){toast('O link chegou incompleto. Peça para enviar de novo.')}}
+  presente(g,()=>{mostra()})}}catch(e){toast('O link chegou incompleto. Peça para enviar de novo.')}}
+ else if(Prep.o)Prep.mostra();else surpresa();
  Conta.ini()})();
+addEventListener('hashchange',()=>{if(/^#([pi]=|configurar)/.test(location.hash))location.reload()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
