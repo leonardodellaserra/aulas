@@ -1,0 +1,8 @@
+const firebaseConfig = {
+  apiKey: "AIzaSyCxgXg3367enCQKaEiYISKrvWbdv7O_W_g",
+  authDomain: "aulas-julia.firebaseapp.com",
+  projectId: "aulas-julia",
+  storageBucket: "aulas-julia.firebasestorage.app",
+  messagingSenderId: "151286510229",
+  appId: "1:151286510229:web:90b328ba5363df08a8219c"
+};
